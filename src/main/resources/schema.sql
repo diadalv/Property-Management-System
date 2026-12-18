@@ -46,3 +46,9 @@ CREATE TABLE IF NOT EXISTS payments
     payment_method VARCHAR2(20)  NOT NULL,
     amount         NUMBER(10, 2) NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS night_audits
+(
+    business_date DATE PRIMARY KEY,
+    completed_at  TIMESTAMP NOT NULL
+);

@@ -17,7 +17,7 @@ class HotelTest {
 
     @Test
     void cannotBookRoomForOverlappingDates() {
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository());
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
         Room room = new Room("204", 2, "Double");
         hotel.addRoom(room);
 
@@ -33,7 +33,7 @@ class HotelTest {
 
     @Test
     void sameDayTurnoverIsAllowed() {
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository());
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
         Room room = new Room("204", 2, "Double");
         hotel.addRoom(room);
 
@@ -47,7 +47,7 @@ class HotelTest {
 
     @Test
     void secondNightAuditForSameDateIsRejected() {
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository());
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
         Room room = new Room("204", 2, "Double");
         hotel.addRoom(room);
 
@@ -67,19 +67,19 @@ class HotelTest {
     @Test
     void roomStatusIsSavedAndLoadedAgain() {
         InMemoryRoomRepository roomRepository = new InMemoryRoomRepository();
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository);
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
         hotel.addRoom(new Room("101", 1, "Single"));
 
         hotel.markRoomDirty("101");
 
-        Hotel restartedHotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository);
+        Hotel restartedHotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository, new InMemoryNightAuditRepository());
         assertEquals(HousekeepingStatus.DIRTY, restartedHotel.findRoom("101").getHousekeepingStatus());
     }
 
     @Test
     void checkOutSavesRoomAsDirty() {
         InMemoryRoomRepository roomRepository = new InMemoryRoomRepository();
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository);
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
         Room room = new Room("204", 2, "Double");
         hotel.addRoom(room);
 
@@ -88,7 +88,21 @@ class HotelTest {
         hotel.checkIn(reservation.getId());
         hotel.checkOut(reservation.getId());
 
-        Hotel restartedHotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository);
+        Hotel restartedHotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository, new InMemoryNightAuditRepository());
         assertEquals(HousekeepingStatus.DIRTY, restartedHotel.findRoom("204").getHousekeepingStatus());
+    }
+
+    @Test
+    void nightAuditCannotRunAgainAfterRestart() {
+        InMemoryNightAuditRepository auditRepository = new InMemoryNightAuditRepository();
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(),
+                new InMemoryRoomRepository(), auditRepository);
+        LocalDate auditDate = LocalDate.of(2026, 11, 12);
+        hotel.runNightAudit(auditDate);
+
+        Hotel restartedHotel = new Hotel("Test Hotel", new InMemoryReservationRepository(),
+                new InMemoryRoomRepository(), auditRepository);
+
+        assertThrows(IllegalStateException.class, () -> restartedHotel.runNightAudit(auditDate));
     }
 }
