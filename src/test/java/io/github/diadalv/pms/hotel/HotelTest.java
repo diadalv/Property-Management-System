@@ -67,7 +67,7 @@ class HotelTest {
     @Test
     void roomStatusIsSavedAndLoadedAgain() {
         InMemoryRoomRepository roomRepository = new InMemoryRoomRepository();
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository, new InMemoryNightAuditRepository());
         hotel.addRoom(new Room("101", 1, "Single"));
 
         hotel.markRoomDirty("101");
@@ -79,7 +79,7 @@ class HotelTest {
     @Test
     void checkOutSavesRoomAsDirty() {
         InMemoryRoomRepository roomRepository = new InMemoryRoomRepository();
-        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), new InMemoryRoomRepository(), new InMemoryNightAuditRepository());
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository, new InMemoryNightAuditRepository());
         Room room = new Room("204", 2, "Double");
         hotel.addRoom(room);
 
