@@ -21,12 +21,14 @@ public class Hotel {
     private final Map<String, Room> rooms = new LinkedHashMap<>();
     private final ReservationRepository reservationRepository;
     private final RoomRepository roomRepository;
-    private final Set<LocalDate> auditedDates = new HashSet<>();
+    private final NightAuditRepository nightAuditRepository;
 
-    public Hotel(String name, ReservationRepository reservationRepository, RoomRepository roomRepository) {
+    public Hotel(String name, ReservationRepository reservationRepository, RoomRepository roomRepository,
+                 NightAuditRepository nightAuditRepository) {
         this.name = name;
         this.reservationRepository = reservationRepository;
         this.roomRepository = roomRepository;
+        this.nightAuditRepository = nightAuditRepository;
         for (Room room : roomRepository.findAll()) {
             rooms.put(room.getNumber(), room);
         }
@@ -154,7 +156,7 @@ public class Hotel {
     }
 
     public void runNightAudit(LocalDate businessDate) {
-        if (auditedDates.contains(businessDate)) {
+        if (nightAuditRepository.existsFor(businessDate)) {
             throw new IllegalStateException("Night audit already run for " + businessDate);
         }
 
@@ -174,7 +176,7 @@ public class Hotel {
             reservationRepository.save(reservation);
         }
 
-        auditedDates.add(businessDate);
+        nightAuditRepository.save(businessDate);
     }
 
     public String getName() {
