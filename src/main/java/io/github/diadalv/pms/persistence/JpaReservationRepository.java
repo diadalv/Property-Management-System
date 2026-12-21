@@ -6,6 +6,8 @@ import io.github.diadalv.pms.room.Room;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 
 public class JpaReservationRepository implements ReservationRepository {
@@ -35,5 +37,11 @@ public class JpaReservationRepository implements ReservationRepository {
         return jpaRepository.findAll().stream()
                 .map(entity -> mapper.toDomain(entity, findRoom))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Reservation> findById(UUID id) {
+        return jpaRepository.findById(id.toString()).map(entity -> mapper.toDomain(entity, findRoom));
     }
 }
