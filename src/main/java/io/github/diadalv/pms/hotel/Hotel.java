@@ -76,10 +76,7 @@ public class Hotel {
     }
 
     public Reservation findReservation(UUID id) {
-        return getAllReservations().stream()
-                .filter(reservation -> reservation.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ReservationNotFoundException(id));
+        return reservationRepository.findById(id).orElseThrow(() -> new ReservationNotFoundException(id));
     }
 
     public boolean isAvailable(Room room, LocalDate arrival, LocalDate departure) {
