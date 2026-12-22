@@ -1,15 +1,15 @@
 package io.github.diadalv.pms.reservation;
 
 import io.github.diadalv.pms.guest.Guest;
+import io.github.diadalv.pms.hotel.Hotel;
+import io.github.diadalv.pms.hotel.InMemoryNightAuditRepository;
+import io.github.diadalv.pms.room.InMemoryRoomRepository;
 import io.github.diadalv.pms.room.Room;
 import org.junit.jupiter.api.Test;
-import org.springframework.transaction.annotation.Transactional;
 
-import javax.swing.text.html.Option;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,6 +41,14 @@ class InMemoryReservationRepositoryTest {
         repository.save(reservation);
         repository.save(reservation);
         assertEquals(1, repository.findAll().size());
+    }
+
+    @Test
+    void findReservationThrowsWhenIdDoesNotExist() {
+        InMemoryRoomRepository roomRepository = new InMemoryRoomRepository();
+        Hotel hotel = new Hotel("Test Hotel", new InMemoryReservationRepository(), roomRepository, new InMemoryNightAuditRepository());
+        UUID randomId = UUID.randomUUID();
+        assertThrows(ReservationNotFoundException.class, () -> hotel.findReservation(randomId));
     }
 
 }
