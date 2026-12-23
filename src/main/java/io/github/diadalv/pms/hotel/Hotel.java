@@ -11,6 +11,7 @@ import io.github.diadalv.pms.reservation.ReservationStatus;
 import io.github.diadalv.pms.room.Room;
 import io.github.diadalv.pms.room.RoomNotFoundException;
 import io.github.diadalv.pms.room.RoomRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -83,7 +84,9 @@ public class Hotel {
        return !reservationRepository.hasOverlappingReservation(room, arrival, departure);
     }
 
+    @Transactional
     public Reservation book(Guest guest, Room room, LocalDate arrival, LocalDate departure, BigDecimal ratePerNight) {
+        roomRepository.lockForBooking(room);
         if (!isAvailable(room, arrival, departure)) {
             throw new IllegalStateException("Room " + room.getNumber() + " is not available for these dates");
         }

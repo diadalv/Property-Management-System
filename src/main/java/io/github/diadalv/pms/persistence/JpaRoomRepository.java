@@ -1,6 +1,7 @@
 package io.github.diadalv.pms.persistence;
 
 import io.github.diadalv.pms.room.Room;
+import io.github.diadalv.pms.room.RoomNotFoundException;
 import io.github.diadalv.pms.room.RoomRepository;
 
 import java.util.List;
@@ -23,5 +24,11 @@ public class JpaRoomRepository implements RoomRepository {
         return jpaRepository.findAll().stream()
                 .map(RoomMapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public void lockForBooking(Room room){
+        jpaRepository.findByIdForUpdate(room.getNumber())
+                .orElseThrow(() -> new RoomNotFoundException(room.getNumber()));
     }
 }

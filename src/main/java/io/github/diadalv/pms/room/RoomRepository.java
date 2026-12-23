@@ -7,4 +7,6 @@ public interface RoomRepository {
     void save(Room room);
 
     List<Room> findAll();
+
+    void lockForBooking(Room room);
 }
