@@ -24,4 +24,8 @@ public class InMemoryRoomRepository implements RoomRepository {
         return Room.restore(room.getNumber(), room.getFloor(), room.getType(),
                 room.getHousekeepingStatus());
     }
+
+    // In-memory fake for unit tests: no database and no concurrent requests, so there is nothing to lock.
+    @Override
+    public void lockForBooking(Room room){}
 }
