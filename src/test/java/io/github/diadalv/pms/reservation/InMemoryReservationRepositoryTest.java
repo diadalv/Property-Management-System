@@ -51,4 +51,36 @@ class InMemoryReservationRepositoryTest {
         assertThrows(ReservationNotFoundException.class, () -> hotel.findReservation(randomId));
     }
 
+    @Test
+    void cancelledReservationNotBlockingRoom(){
+        InMemoryReservationRepository repository = new InMemoryReservationRepository();
+        Reservation reservation = new Reservation(new Guest("Maria", "Papadopoulou", null, null), new Room("506", 5, "Suite"), LocalDate.of(2026,12,21), LocalDate.of(2026,12,25), new BigDecimal("256.75"));
+        reservation.cancel();
+        repository.save(reservation);
+        boolean result = repository.hasOverlappingReservation(reservation.getRoom() , LocalDate.of(2026,12,21), LocalDate.of(2026,12,25));
+        assertFalse(result);
+    }
+
+    @Test
+    void reservationForAnotherRoomDoesNotBlock(){
+        InMemoryReservationRepository repository = new InMemoryReservationRepository();
+        Reservation reservation = new Reservation(new Guest("Maria", "Papadopoulou", null, null), new Room("506", 5, "Suite"), LocalDate.of(2026,12,21), LocalDate.of(2026,12,25), new BigDecimal("256.75"));
+        repository.save(reservation);
+        boolean result = repository.hasOverlappingReservation(new Room("202", 2, "Double"),
+                LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 25));
+
+        assertFalse(result);
+    }
+
+    @Test
+    void activeReservationBlocksOverlappingDates() {
+        InMemoryReservationRepository repository = new InMemoryReservationRepository();
+        Reservation reservation = new Reservation(new Guest("Maria", "Papadopoulou", null, null), new Room("506", 5, "Suite"), LocalDate.of(2026,12,21), LocalDate.of(2026,12,25), new BigDecimal("256.75"));
+        repository.save(reservation);
+        boolean result = repository.hasOverlappingReservation(new Room("506", 5, "Suite"),
+                LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 27));
+
+        assertTrue(result);
+    }
+
 }
