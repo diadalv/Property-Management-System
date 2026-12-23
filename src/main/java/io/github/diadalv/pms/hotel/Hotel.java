@@ -80,14 +80,7 @@ public class Hotel {
     }
 
     public boolean isAvailable(Room room, LocalDate arrival, LocalDate departure) {
-        for (Reservation reservation : reservationRepository.findAll()) {
-            if (reservation.getRoom().equals(room)
-                    && reservation.isActive()
-                    && reservation.overlaps(arrival, departure)) {
-                return false;
-            }
-        }
-        return true;
+       return !reservationRepository.hasOverlappingReservation(room, arrival, departure);
     }
 
     public Reservation book(Guest guest, Room room, LocalDate arrival, LocalDate departure, BigDecimal ratePerNight) {
